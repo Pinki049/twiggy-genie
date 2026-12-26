@@ -2,6 +2,8 @@
 
 Order food by talking: a commerce API, a remote MCP server, and Genie, a web agent that uses the same MCP tools.
 
+**Live:** https://twiggy-genie-07zg.onrender.com · **MCP endpoint:** https://twiggy-genie-07zg.onrender.com/mcp · **Test token:** `POST https://twiggy-genie-07zg.onrender.com/api/eval/token` (see below). The free server sleeps when idle, so the first request can take a minute.
+
 ## Run it
 
 Needs Python 3.11+ (developed on 3.13). On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` and use `copy` instead of `cp`.
@@ -65,7 +67,7 @@ Endpoint: `<base url>/mcp` (Streamable HTTP), header `Authorization: Bearer <tok
 - **ETA** = prep time + straight-line distance at 20 km/h. The address defaults to the city centre unless `lat`/`lng` are set on the profile.
 - **Budget:** a limit stated in a request ("under ₹300") is a hard cap. The profile's default budget only warns.
 - **Totals** are item prices only (no fees or taxes).
-- **Hours** are enforced in IST. Most restaurants close at 23:00, so set `ENFORCE_HOURS=false` to try it at night.
+- **Closed restaurants:** those marked `is_open: false` never take orders. Opening hours (IST) are also enforced by default; the live demo sets `ENFORCE_HOURS=false` so it can be tested at any time.
 
 ## Tests and evals
 
