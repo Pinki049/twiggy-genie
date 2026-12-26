@@ -160,6 +160,7 @@ async function send(text) {
       $("log").scrollTop = $("log").scrollHeight;
       return;
     }
+    if (event.type === "status") return say("note", event.text);
     if (buffer) spoken.push(buffer);
     bubble = null; buffer = "";
     if (event.type === "message" || event.type === "error") {

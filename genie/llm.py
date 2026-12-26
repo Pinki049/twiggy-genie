@@ -39,7 +39,6 @@ class LLM:
             raise LLMError(f"Could not reach the LLM ({type(e).__name__}). Check your internet connection.") from None
 
     async def _request(self, messages: list, tools: list):
-        """Yield ("token", text) while streaming, then ("message", assistant_message)."""
         if not self.configured:
             raise LLMError("No LLM configured. Set LLM_PROVIDER and its API key (see .env.example).")
         body = {"model": self.model, "messages": messages, "tools": tools, "stream": True,
@@ -50,7 +49,13 @@ class LLM:
                 async with client.stream("POST", f"{self.base_url}/chat/completions",
                                          json=body, headers=headers) as response:
                     if response.status_code in (429, 500, 502, 503) and attempt < 4:
-                        await asyncio.sleep(min(float(response.headers.get("retry-after") or 2 ** attempt), 65))
+                        wait = float(response.headers.get("retry-after") or 2 ** attempt)
+                        if wait > 65:  # a daily limit: retrying will not help, so say so now
+                            raise LLMError(f"The AI service's usage limit is reached for {self.model}. "
+                                           f"Try again in about {int(wait // 60) + 1} minutes.")
+                        if wait >= 3:
+                            yield "wait", int(wait)
+                        await asyncio.sleep(wait)
                         continue
                     if response.status_code != 200:
                         detail = (await response.aread()).decode(errors="replace")[:300]

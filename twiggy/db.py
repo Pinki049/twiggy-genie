@@ -70,8 +70,8 @@ def init_db() -> None:
     conn.execute("PRAGMA journal_mode=WAL")
     conn.executescript(SCHEMA)
     if conn.execute("SELECT COUNT(*) FROM restaurants").fetchone()[0] == 0:
-        restaurants = json.loads((config.DATA_DIR / "restaurants.json").read_text())
-        dishes = json.loads((config.DATA_DIR / "dishes.json").read_text())
+        restaurants = json.loads((config.DATA_DIR / "restaurants.json").read_text(encoding="utf-8"))
+        dishes = json.loads((config.DATA_DIR / "dishes.json").read_text(encoding="utf-8"))
         conn.executemany(
             "INSERT INTO restaurants VALUES(:id,:name,:city,:cuisine,:description,:lat,:lng,"
             ":rating,:open_hours,:is_open,:price_band)", restaurants)

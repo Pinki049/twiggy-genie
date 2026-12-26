@@ -5,6 +5,7 @@ places the order, and only when the user's next message is a bare yes.
 """
 import copy
 import json
+import re
 from dataclasses import dataclass, field
 
 from twiggy.guardrails import strictest_diet
@@ -156,6 +157,8 @@ class Genie:
             async for kind, value in self.llm.stream([self._system(session), *trim_history(session.messages)], tools):
                 if kind == "token":
                     yield {"type": "token", "text": value}
+                elif kind == "wait":
+                    yield {"type": "status", "text": f"The AI service is busy. Retrying in {value} seconds…"}
                 else:
                     message = value
             session.messages.append(message)
@@ -197,6 +200,11 @@ class Genie:
                 return
         yield self._say(session, "I couldn't finish that. Could you say it a different way?")
 
+    @staticmethod
+    def _reason(data: dict) -> str:
+        """The readable part of 'Error executing tool x: code: message'."""
+        return data["error"].split(": ")[-1]
+
     def _say(self, session: Session, text: str) -> dict:
         session.messages.append({"role": "assistant", "content": text})
         return {"type": "message", "text": text}
@@ -226,8 +234,17 @@ class Genie:
         yield {"type": "tool_call", "name": name, "args": args}
         ok, data = await self._call(name, args)
         yield {"type": "tool_result", "name": name, "ok": ok, "result": data}
-        if not ok:
-            yield self._say(session, f"I couldn't place it: {data['error']}")
+        if not ok and name == "place_order" and re.search("cart_changed|confirmation_expired", data["error"]):
+            # Nothing was ordered. Show what would be ordered now and ask again.
+            why = "Your cart changed since you saw it" if "cart_changed" in data["error"] else "That preview expired"
+            yield self._say(session, f"{why}, so I haven't ordered anything. Here is the latest.")
+            args = self._enforce(session, "preview_order", {})
+            yield {"type": "tool_call", "name": "preview_order", "args": args}
+            ok, data = await self._call("preview_order", args)
+            yield {"type": "tool_result", "name": "preview_order", "ok": ok, "result": data}
+            yield self._offer(session, data) if ok else self._say(session, self._reason(data))
+        elif not ok:
+            yield self._say(session, f"I couldn't do that: {self._reason(data)}")
         elif name == "cancel_order":
             yield self._say(session, f"Cancelled order **{data['order_id']}** from {data['restaurant_name']}.")
         elif name == "preview_order":

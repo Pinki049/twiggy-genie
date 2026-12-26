@@ -6,7 +6,7 @@ import uvicorn
 
 env = Path(__file__).with_name(".env")
 if env.exists():
-    for line in env.read_text().splitlines():
+    for line in env.read_text(encoding="utf-8").splitlines():
         if line.strip() and not line.startswith("#") and "=" in line:
             key, value = line.split("=", 1)
             os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
