@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Twiggy <span>Genie</span></h1>
+  <div id="who" hidden>
+    <span id="who-text"></span>
+    <button id="edit-profile" class="ghost">Profile</button>
+    <button id="logout" class="ghost">Log out</button>
+  </div>
+</header>
+
+<section id="auth" hidden>
+  <form id="auth-form">
+    <h2 id="auth-title">Log in</h2>
+    <label class="account">Email <input name="email" type="email" autocomplete="email" required></label>
+    <label class="account">Password <input name="password" type="password" minlength="8" autocomplete="current-password" required></label>
+    <fieldset id="profile-fields" hidden>
+      <label>City
+        <select name="city">
+          <option>Bengaluru</option><option>Mumbai</option><option>Delhi</option>
+          <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+        </select>
+      </label>
+      <label>Address <input name="address" placeholder="Flat, street, area" maxlength="200"></label>
+      <label>Diet
+        <select name="diet">
+          <option value="nonveg">Non-veg</option><option value="eggetarian">Eggetarian</option>
+          <option value="veg">Vegetarian</option><option value="jain">Jain</option>
+        </select>
+      </label>
+      <div class="checks" id="allergen-checks"><b>Allergies</b></div>
+      <label>Default budget (₹) <input name="budget" type="number" min="1" value="500"></label>
+    </fieldset>
+    <p id="auth-error" class="error" role="alert"></p>
+    <button type="submit" id="auth-submit">Log in</button>
+    <button type="button" id="auth-switch" class="ghost">New here? Sign up</button>
+  </form>
+</section>
+
+<main id="app" hidden>
+  <section id="chat">
+    <div id="log" aria-live="polite"></div>
+    <form id="composer">
+      <button type="button" id="mic" class="ghost" title="Speak your order" hidden>🎙</button>
+      <input id="message" placeholder="Something spicy under ₹300, in 30 minutes…" autocomplete="off" maxlength="1000">
+      <button type="submit" id="send">Send</button>
+    </form>
+    <div class="options">
+      <label><input type="checkbox" id="speak"> Read replies aloud</label>
+      <button type="button" id="reset" class="ghost">New chat</button>
+    </div>
+  </section>
+  <aside>
+    <h2>Cart</h2>
+    <div id="cart"></div>
+    <h2>Orders</h2>
+    <div id="orders"></div>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

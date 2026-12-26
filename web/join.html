@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join group order</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Twiggy <span>group order</span></h1></header>
+<div class="join">
+  <p id="status" role="status">Loading…</p>
+  <form id="me">
+    <label>Your name <input id="name" maxlength="30" required></label>
+    <label>Diet
+      <select id="diet">
+        <option value="nonveg">Non-veg</option><option value="eggetarian">Eggetarian</option>
+        <option value="veg">Vegetarian</option><option value="jain">Jain</option>
+      </select>
+    </label>
+    <div class="checks" id="allergens"><b>Allergies</b></div>
+  </form>
+  <div class="card" id="cart"></div>
+  <div id="menu"></div>
+</div>
+<script src="join.js"></script>
+</body>
+</html>
