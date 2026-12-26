@@ -4,12 +4,12 @@ Order food by talking: a commerce API, a remote MCP server, and Genie, a web age
 
 ## Run it
 
-Needs Python 3.11+ (developed on 3.13).
+Needs Python 3.11+ (developed on 3.13). On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` and use `copy` instead of `cp`.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env        # add a Gemini, Groq or OpenRouter key
+cp .env.example .env        # set LLM_PROVIDER and its key (Gemini, Groq or OpenRouter)
 python main.py              # http://localhost:8000
 ```
 
@@ -58,7 +58,7 @@ Endpoint: `<base url>/mcp` (Streamable HTTP), header `Authorization: Bearer <tok
 
 ## REST API
 
-`POST /api/signup`, `/api/login`, `/api/logout`, `/api/eval/token` · `GET|PUT /api/me` · `GET /api/restaurants?q&cuisine&veg&min_price&max_price&min_rating&max_eta` · `GET /api/restaurants/{id}/menu` · `GET|POST|DELETE /api/cart` · `POST /api/orders/preview` · `GET|POST /api/orders` · `POST /api/orders/{id}/cancel` · `GET /api/orders/stream` (SSE) · `POST /api/chat` (SSE)
+`POST /api/signup`, `/api/login`, `/api/logout`, `/api/eval/token` · `GET|PUT /api/me` · `GET /api/restaurants?q&cuisine&veg&min_price&max_price&min_rating&max_eta` · `GET /api/restaurants/{id}/menu` · `GET|POST|DELETE /api/cart` · `POST /api/orders/preview` · `GET|POST /api/orders` · `POST /api/orders/{id}/cancel` · `GET /api/orders/stream` (SSE) · `POST /api/chat` (SSE) · `GET|POST /api/group` · `GET|POST /api/group/{link}`
 
 ## Rules worth knowing
 
@@ -71,15 +71,20 @@ Endpoint: `<base url>/mcp` (Streamable HTTP), header `Authorization: Bearer <tok
 
 ```bash
 pytest                              # offline: MCP contract, guardrails, agent consent (scripted model)
-python -m evals.run                 # all 40 intents against your LLM
-python -m evals.run --pause 5       # slower, for free-tier rate limits
+python -m evals.run                      # all 40 intents against your LLM
+python -m evals.run --limit 25 --pause 60   # fits a free tier's per-minute limit
+python -m evals.run --ids 2,9,13         # re-run chosen intents
 ```
 
 The eval creates a user per intent, chats through `/api/chat`, answers "yes" to previews, and judges the resulting orders against the dataset. It always runs with `ENFORCE_HOURS=false`.
 
 **Unfulfillable intents.** Some intents ask for food that no open restaurant in that city sells (for example, biryani is only on menus in Hyderabad, Chennai and Mumbai, so "10 paneer biryanis" in Pune cannot be ordered). These are listed separately and pass if Genie replies and breaks no rule, which is a weaker check.
 
-**Limits of the judge.** It checks outcomes (items, totals, consent, whether a question was asked), not how good the reply or the alternative was. Read `evals/results.json` for the full traces.
+**Limits of the judge.** It checks outcomes (items, totals, consent, whether a question was asked), not how good the reply or the alternative was. A run writes the full traces to `evals/results.json` (kept out of git).
+
+### What the first run changed
+
+The first run (`openai/gpt-oss-120b` on Groq, 25 intents) passed 19. In the failures shown, Genie asked a follow-up question (which cuisine, which type) or paused to offer more, instead of going to a preview, often in Hinglish although the message was in English. The prompt now says that a meal, diet, allergy or price is enough to act, to preview right after adding, and to reply in English by default. The seven intents that had failed (2, 9, 13, 14, 16, 21, 23) passed when re-run. The full-run numbers are below.
 
 ### Results
 
@@ -89,7 +94,7 @@ Not run yet. `python -m evals.run` writes the numbers here.
 
 ## Deploy
 
-`Dockerfile` and `render.yaml` are included. On Render: *New → Blueprint*, pick the repo, set `GEMINI_API_KEY` and `PUBLIC_URL`. Run a single instance: chat sessions are held in memory and SQLite is a local file, so both reset on redeploy.
+On Render: *New → Web Service*, pick the repo, language *Docker*, and set `LLM_PROVIDER`, its key (for example `GROQ_API_KEY`) and `PUBLIC_URL`. `render.yaml` offers the same as a Blueprint. Run a single instance: chat sessions are held in memory and SQLite is a local file, so both reset on redeploy. Free instances sleep when idle, so the first request can be slow.
 
 ## Extras
 
